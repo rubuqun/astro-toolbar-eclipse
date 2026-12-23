@@ -1,0 +1,27 @@
+{
+  "name": "astro-toolbar-theme",
+  "version": "0.1.0",
+  "description": "Preview light and dark color schemes in the Astro dev toolbar.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "app.ts",
+    "preview.ts"
+  ],
+  "keywords": [
+    "astro-integration",
+    "astro",
+    "dev-toolbar",
+    "color-scheme"
+  ],
+  "peerDependencies": {
+    "astro": "^7.4.14"
+  }
+}
