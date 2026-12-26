@@ -1,7 +1,7 @@
 {
-  "name": "astro-toolbar-theme",
+  "name": "astro-toolbar-eclipse",
   "version": "0.1.0",
-  "description": "Preview light and dark color schemes in the Astro dev toolbar.",
+  "description": "Preview light and dark modes with one click in the Astro dev toolbar.",
   "type": "module",
   "exports": {
     ".": {
@@ -19,9 +19,25 @@
     "astro-integration",
     "astro",
     "dev-toolbar",
-    "color-scheme"
+    "color-scheme",
+    "astro-dev-toolbar",
+    "dark-mode",
+    "light-mode",
+    "prefers-color-scheme"
   ],
   "peerDependencies": {
     "astro": "^7.4.14"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rubuqun/astro-toolbar-eclipse.git"
+  },
+  "homepage": "https://github.com/rubuqun/astro-toolbar-eclipse#readme",
+  "bugs": {
+    "url": "https://github.com/rubuqun/astro-toolbar-eclipse/issues"
+  },
+  "scripts": {
+    "test": "node --test preview.test.mjs integration.test.mjs"
+  },
+  "license": "MIT"
 }
