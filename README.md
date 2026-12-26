@@ -1,24 +1,47 @@
 # Astro Toolbar Eclipse
 
-Preview light and dark modes with one click in the Astro dev toolbar.
+[![Tests](https://github.com/rubuqun/astro-toolbar-eclipse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rubuqun/astro-toolbar-eclipse/actions/workflows/ci.yml)
+[![npm release pending](https://img.shields.io/badge/npm-release_pending-cb3837)](#installation)
+[![MIT license](https://img.shields.io/badge/license-MIT-6544bc)](https://github.com/rubuqun/astro-toolbar-eclipse/blob/main/LICENSE)
 
-| Action | Result |
-| --- | --- |
-| Click **Eclipse** | Preview the opposite of your system preference |
-| Click again | Switch between light and dark |
-| Reload the page | Return to the system preference |
+Preview light and dark themes with one click in the Astro Dev Toolbar. Check your CSS and responsive images together while keeping your system settings unchanged.
 
-Eclipse keeps the preview in memory. It adds no scripts to your production build.
+![The Eclipse button switches an alpine lake illustration and the surrounding page from day to night and back.](https://raw.githubusercontent.com/rubuqun/astro-toolbar-eclipse/main/assets/demo.webp)
 
-## Install from a local checkout
+Click the **◐ Eclipse** button to preview the opposite of your system theme. Click again to switch back. The preview survives CSS hot updates and Astro client-side navigation. **Reload the page** to follow your system again.
 
-From your Astro project, install the plugin from a sibling checkout.
+Eclipse runs only during `astro dev`. It keeps the preview in memory, writes no cookies or local storage, and adds no scripts to production builds.
+
+## Installation
+
+Requires Astro `^7.4.14` with the [Dev Toolbar](https://docs.astro.build/en/guides/dev-toolbar/) enabled.
+
+**Before the first npm release**, install from GitHub in your Astro project and follow the configuration step below.
 
 ```sh
-npm install --save-dev ../astro-toolbar-eclipse
+npm install --save-dev github:rubuqun/astro-toolbar-eclipse
 ```
 
-Add Eclipse to the integrations in `astro.config.mjs`.
+<details>
+<summary>Install from npm after the first release</summary>
+
+Let Astro install and configure Eclipse in one step.
+
+```sh
+npx astro add astro-toolbar-eclipse
+```
+
+Alternatively, install the package manually and follow the configuration step below.
+
+```sh
+npm install --save-dev astro-toolbar-eclipse
+```
+
+</details>
+
+### Manual configuration
+
+Add `eclipse()` alongside your existing integrations in `astro.config.mjs`.
 
 ```js
 import { defineConfig } from 'astro/config';
@@ -29,18 +52,56 @@ export default defineConfig({
 });
 ```
 
-Start `astro dev` with the toolbar enabled. Click the half-shaded circle to preview the other color scheme.
+Start your dev server with `npm run dev` and look for the half-shaded circle in the toolbar.
 
-## What changes
+## What you can preview
 
-Eclipse updates explicit `prefers-color-scheme: light` and `prefers-color-scheme: dark` conditions in accessible CSS rules and in the media attributes of `source`, `link` and `style` elements. It also sets the root color scheme for native controls and reapplies the preview after Astro page swaps and stylesheet updates.
+Eclipse rewrites explicit `prefers-color-scheme: light` and `prefers-color-scheme: dark` conditions in accessible stylesheets, including nested rules and imports. Other conditions, such as viewport width, still apply.
 
-The preview leaves system preferences, JavaScript `matchMedia()` results and class-based theme switches alone. Browser security restrictions prevent access to some cross-origin stylesheets.
+```css
+@media (prefers-color-scheme: dark) and (min-width: 48rem) {
+  .hero {
+    background: midnightblue;
+  }
+}
+```
+
+It also updates the `media` attributes of `source`, `link` and `style` elements and sets the root `color-scheme` for native controls.
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/night.svg" />
+  <img src="/day.svg" alt="An alpine lake" />
+</picture>
+```
+
+### Limits
+
+- JavaScript `matchMedia()` still reports the system preference. Eclipse leaves theme classes and `data-theme` attributes alone.
+- Browser security rules can block access to cross-origin stylesheets. Eclipse does not traverse shadow roots, adopted stylesheets or iframes.
+- The hover card uses Astro's toolbar markup. If the button is in the overflow menu or the markup changes, the standard label is the fallback.
 
 ## Development
 
-Tested with Astro 7.4.14 and Node.js 26. Run `npm test` to check media queries and toolbar registration. Run `npm pack --dry-run` to inspect the package contents.
+From a checkout of this repository, install the demo dependencies and run the two-page example.
 
-## License
+```sh
+npm ci --prefix demo
+npm run dev --prefix demo
+```
 
-[MIT](LICENSE)
+You can also start the installed demo with **Eclipse: Start demo** in VS Code. The demo loads the source files directly. Switch themes, open **Field notes** and go back. Check that the colors, Day/Night label and illustration stay in sync.
+
+Run the checks from the repository root with Node.js 26.
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | Media queries and toolbar registration |
+| `npm run test:browser` | CSS nesting, imports and style updates in headless Chrome. Set `CHROME_BIN` for a custom browser path. |
+| `npm pack --dry-run` | Files included in the npm package |
+
+## Credits
+
+Designed by [Andrei Paramonov](https://prmnv.com/) and programmed by [OpenAI Codex](https://openai.com/codex/).
+
+[MIT license](https://github.com/rubuqun/astro-toolbar-eclipse/blob/main/LICENSE) · [Sponsor Andrei on GitHub](https://github.com/sponsors/rubuqun)
