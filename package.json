@@ -27,7 +27,7 @@
     "prefers-color-scheme"
   ],
   "peerDependencies": {
-    "astro": "^7.4.14"
+    "astro": "^6.0.0 || ^7.0.0"
   },
   "repository": {
     "type": "git",

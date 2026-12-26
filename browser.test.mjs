@@ -11,12 +11,21 @@ const chrome = process.env.CHROME_BIN ?? (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   : 'google-chrome');
 
-test('previews nested and imported CSS across toggles and style replacements', (t) => {
+function runPage(t, content) {
   const dir = mkdtempSync(join(tmpdir(), 'eclipse-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const page = join(dir, 'index.html');
+  writeFileSync(page, content);
+  const html = execFileSync(chrome, [
+    '--headless', '--no-first-run', '--disable-background-networking',
+    '--user-data-dir=' + join(dir, 'profile'), '--dump-dom', pathToFileURL(page).href,
+  ], { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'pipe'] });
+  return html.match(/<pre>(.*?)<\/pre>/s)?.[1].split('\n');
+}
+
+test('previews nested and imported CSS across toggles and style replacements', (t) => {
   const preview = stripTypeScriptTypes(readFileSync(new URL('./preview.ts', import.meta.url), 'utf8'));
-  writeFileSync(page, `<!doctype html>
+  const result = runPage(t, `<!doctype html>
 <style>
   @import "data:text/css,body{--conditional:dark}" (prefers-color-scheme: dark);
   @import "data:text/css,@media(prefers-color-scheme:dark){body{--imported:dark}}";
@@ -54,13 +63,68 @@ test('previews nested and imported CSS across toggles and style replacements', (
   };
 </script>`);
 
-  const html = execFileSync(chrome, [
-    '--headless', '--no-first-run', '--disable-background-networking',
-    '--user-data-dir=' + join(dir, 'profile'), '--dump-dom', pathToFileURL(page).href,
-  ], { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'pipe'] });
   const light = 'light - -';
   const dark = 'dark dark dark';
-  assert.deepEqual(html.match(/<pre>(.*?)<\/pre>/s)?.[1].split('\n'), [
+  assert.deepEqual(result, [
     light, light, dark, dark, light, light, 'restored',
+  ]);
+});
+
+test('only a locked theme survives toolbar initialization in the same tab', (t) => {
+  const source = (name) => stripTypeScriptTypes(readFileSync(new URL(name, import.meta.url), 'utf8'));
+  const moduleUrl = (code) => 'data:text/javascript,' + encodeURIComponent(code);
+  const imports = {
+    'astro/toolbar': moduleUrl('export const defineToolbarApp = app => window.eclipse = app'),
+    './preview': moduleUrl(source('./preview.ts')),
+    './info': moduleUrl(source('./info.ts')),
+  };
+  const result = runPage(t, `<!doctype html>
+<script type="importmap">${JSON.stringify({ imports })}</script>
+<body><pre></pre>
+<script type="module">
+  ${source('./app.ts')}
+  const output = [];
+  function mount(withControls = true) {
+    const root = document.createElement('div').attachShadow({mode: 'open'});
+    document.body.append(root.host);
+    root.innerHTML = '<button data-app-id="astro-toolbar-eclipse"><span class="icon"><svg></svg></span><span class="item-tooltip"></span></button>';
+    const canvas = root.appendChild(document.createElement('div')).attachShadow({mode: 'open'});
+    const button = root.querySelector('button');
+    if (!withControls) button.querySelector('.item-tooltip').remove();
+    window.eclipse.init(canvas, {
+      onToggled(fn) { button.onclick = () => fn({state: true}); },
+      toggleState() {},
+    });
+    const [light, dark, unlock] = root.querySelectorAll('aside button');
+    const record = () => output.push([
+      getComputedStyle(document.documentElement).colorScheme,
+      root.querySelector('#eclipse-lock')?.hidden === false,
+    ].join(' '));
+    return { button, light, dark, unlock, record };
+  }
+  const first = mount();
+  first.dark.click();
+  first.button.click();
+  first.record();
+  document.querySelectorAll('style').forEach(style => style.remove());
+  mount(false).record();
+  const second = mount();
+  second.record();
+  second.light.click();
+  second.record();
+  second.unlock.closest('aside').style.cssText = 'transition: none; visibility: visible';
+  second.unlock.focus();
+  second.unlock.click();
+  output.push(second.button.getRootNode().activeElement === second.button ? 'focus restored' : 'focus lost');
+  second.record();
+  second.button.click();
+  second.record();
+  document.querySelectorAll('style').forEach(style => style.remove());
+  mount().record();
+  document.querySelector('pre').textContent = output.join('\\n');
+</script>`);
+  assert.deepEqual(result, [
+    'dark true', 'normal false', 'dark true', 'light true', 'focus restored',
+    'light false', 'dark false', 'normal false',
   ]);
 });
