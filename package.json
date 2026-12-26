@@ -1,7 +1,7 @@
 {
   "name": "astro-toolbar-eclipse",
   "version": "0.1.0",
-  "description": "Preview light and dark modes with one click in the Astro dev toolbar.",
+  "description": "Preview light and dark themes with one click in the Astro Dev Toolbar.",
   "type": "module",
   "exports": {
     ".": {
@@ -13,6 +13,7 @@
     "index.js",
     "index.d.ts",
     "app.ts",
+    "info.ts",
     "preview.ts"
   ],
   "keywords": [
@@ -37,7 +38,10 @@
     "url": "https://github.com/rubuqun/astro-toolbar-eclipse/issues"
   },
   "scripts": {
-    "test": "node --test preview.test.mjs integration.test.mjs"
+    "test": "node --test preview.test.mjs integration.test.mjs",
+    "test:browser": "node --test browser.test.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "author": "Andrei Paramonov",
+  "funding": "https://github.com/sponsors/rubuqun"
 }

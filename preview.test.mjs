@@ -5,6 +5,14 @@ import { emulate } from './preview.ts';
 const light = '(prefers-color-scheme: light)';
 const dark = '(prefers-color-scheme: dark)';
 
+test('replaces both schemes in nested conditions without changing other features', () => {
+  const query = `screen and ((${dark} and (hover: hover)) or ${light})`;
+  assert.equal(
+    emulate(query, 'dark'),
+    'screen and (((min-width: 0px) and (hover: hover)) or (max-width: -1px))',
+  );
+});
+
 test('system mode leaves the original media list intact', () => {
   const query = `print, screen and ${light}`;
   assert.equal(emulate(query, 'system'), query);

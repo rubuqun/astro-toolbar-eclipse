@@ -16,7 +16,7 @@ test('registers a single Eclipse button with a local entrypoint in dev', () => {
   const apps = toolbarApps('dev');
   assert.equal(apps.length, 1);
   assert.equal(apps[0].id, 'astro-toolbar-eclipse');
-  assert.equal(apps[0].name, 'Eclipse');
+  assert.equal(apps[0].name, 'Eclipse · Switch theme');
   assert.ok(existsSync(apps[0].entrypoint));
 });
 

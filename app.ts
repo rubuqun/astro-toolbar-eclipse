@@ -1,8 +1,9 @@
 import { defineToolbarApp } from 'astro/toolbar';
+import { attachInfo } from './info';
 import { createPreview, type Mode } from './preview';
 
 export default defineToolbarApp({
-  init(_canvas, app) {
+  init(canvas, app) {
     const apply = createPreview();
     const systemDark = matchMedia('(prefers-color-scheme: dark)');
     let mode: Mode = 'system';
@@ -17,5 +18,6 @@ export default defineToolbarApp({
     });
 
     document.addEventListener('astro:after-swap', () => apply(mode));
+    attachInfo(canvas);
   },
 });

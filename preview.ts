@@ -30,20 +30,28 @@ export function createPreview() {
 
   function visit(rules: CSSRuleList) {
     for (const rule of rules) {
-      if (rule instanceof CSSMediaRule) update(rule.media);
-      if (rule instanceof CSSGroupingRule) visit(rule.cssRules);
+      if (rule instanceof CSSMediaRule || rule instanceof CSSImportRule) update(rule.media);
+      if (rule instanceof CSSImportRule && rule.styleSheet) visitSheet(rule.styleSheet);
+      if (rule instanceof CSSGroupingRule || rule instanceof CSSStyleRule) {
+        if (rule.cssRules?.length) visit(rule.cssRules);
+      }
     }
   }
 
-  function refresh() {
-    for (const sheet of document.styleSheets) {
-      try {
-        visit(sheet.cssRules);
-      } catch (error) {
-        // The browser blocks access to stylesheets from other origins.
-        if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
-      }
+  function visitSheet(sheet: CSSStyleSheet) {
+    let rules: CSSRuleList;
+    try {
+      rules = sheet.cssRules;
+    } catch (error) {
+      // A blocked import must not prevent visiting the rest of its parent sheet.
+      if (error instanceof DOMException && error.name === 'SecurityError') return;
+      throw error;
     }
+    visit(rules);
+  }
+
+  function refresh() {
+    for (const sheet of document.styleSheets) visitSheet(sheet);
     document.querySelectorAll('source[media], link[media], style[media]').forEach(update);
   }
 
@@ -64,7 +72,7 @@ export function createPreview() {
       refresh();
   });
   function onLoad(event: Event) {
-    if (event.target instanceof HTMLLinkElement) refresh();
+    if (event.target instanceof HTMLLinkElement || event.target instanceof HTMLStyleElement) refresh();
   }
 
   return (next: Mode) => {
