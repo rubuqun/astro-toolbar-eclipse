@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#ffb468"/><stop offset="1" stop-color="#ffefba"/>
+    </linearGradient>
+    <g id="ridge">
+      <path fill="#db7548" d="M0 171 150 96 305 180 376 130 461 185 612 114 735 189 890 63 1000 147V251H0Z"/>
+      <path fill="#995449" d="M0 78 88 119 141 108 309 207 398 185 535 228 640 196 683 201 861 128 1000 93V251H0Z"/>
+      <path fill="#233f3a" d="M0 152 126 175 250 226 375 241 470 251H0ZM1000 130 881 188 762 210 715 232 551 251H1000Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1000V252H0Z"/>
+  <circle fill="#fff6cf" cx="520" cy="113" r="70"/>
+  <use href="#ridge"/>
+  <path fill="#76aca5" d="M0 251H1000V380H0Z"/>
+  <use href="#ridge" transform="translate(0 502) scale(1 -1)" opacity=".54"/>
+  <path stroke="#fff6cf" opacity=".72" stroke-width="3" stroke-linecap="round" d="M491 260h61m-89 9h74m-40 11h84m-116 16h66m-19 14h40m-94 23h98m-64 23h27"/>
+  <path fill="#233f3a" d="M0 297 163 323 342 380H0ZM1000 308 891 321 717 380H1000Z"/>
+</svg>

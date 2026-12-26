@@ -1,0 +1,71 @@
+---
+import { ClientRouter } from 'astro:transitions';
+
+export function getStaticPaths() {
+  return [{ params: { page: undefined } }, { params: { page: 'notes' } }];
+}
+
+const notes = Astro.params.page === 'notes';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{notes ? 'Field notes' : 'Alpine lake'} · Eclipse</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <main>
+      <header><strong>◐ Eclipse</strong><span>Astro Dev Toolbar</span></header>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/night.svg" />
+        <img src="/day.svg" width="1000" height="380" alt="Mountain peaks reflected in an alpine lake" />
+      </picture>
+      <section>
+        <div>
+          <small>Plate 01 &nbsp; / &nbsp; <b></b></small>
+          <h1>{notes ? 'Field notes' : 'Alpine lake'}</h1>
+          <p>{notes ? 'The lake sits just above the tree line, sheltered by two ridges.' : 'Click Eclipse in the Astro toolbar to switch between day and night.'}</p>
+        </div>
+        <a href={notes ? '/' : '/notes/'}>{notes ? '← Back to lake' : 'Field notes →'}</a>
+      </section>
+    </main>
+  </body>
+</html>
+<style is:global>
+  :root {
+    color-scheme: light dark;
+    --paper: #faf6ed;
+    --ink: #163e37;
+    --accent: #a03e1a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #101627;
+      --ink: #e9edff;
+      --accent: #b2baff;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  main { width: min(90%, 960px); margin: 4vh auto 100px; }
+  header, section { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  header { margin-bottom: 24px; font-size: 14px; }
+  strong { font-size: 22px; letter-spacing: -.04em; }
+  img { display: block; width: 100%; height: auto; border-radius: 18px; }
+  section { margin-top: 32px; flex-wrap: wrap; }
+  small { color: var(--accent); font: 600 12px monospace; letter-spacing: .14em; text-transform: uppercase; }
+  b::after {
+    content: 'Day';
+    @media (prefers-color-scheme: dark) { content: 'Night'; }
+  }
+  h1 { margin: 8px 0; font: 500 clamp(42px, 6vw, 72px)/1.1 Georgia, serif; letter-spacing: -.05em; }
+  p { margin: 0; max-width: 52ch; }
+  a { padding: 12px 22px; background: var(--ink); color: var(--paper); border-radius: 32px; text-decoration: none; }
+  a:hover { background: var(--accent); }
+</style>
