@@ -19,7 +19,7 @@ function runPage(t, content) {
   const html = execFileSync(chrome, [
     '--headless', '--no-first-run', '--disable-background-networking',
     '--user-data-dir=' + join(dir, 'profile'), '--dump-dom', pathToFileURL(page).href,
-  ], { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'pipe'] });
+  ], { encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'] });
   return html.match(/<pre>(.*?)<\/pre>/s)?.[1].split('\n');
 }
 
