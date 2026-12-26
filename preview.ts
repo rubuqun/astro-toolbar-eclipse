@@ -1,4 +1,5 @@
-export type Mode = 'system' | 'light' | 'dark';
+export type Theme = 'light' | 'dark';
+export type Mode = 'system' | Theme;
 
 const feature = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi;
 

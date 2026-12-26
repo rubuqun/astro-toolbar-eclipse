@@ -9,13 +9,9 @@ function icon(shape: string) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${shape}</svg>`;
 }
 
-function lockedIcon(shape: string) {
-  return `<span class="eclipse-mode">${icon(shape)}<span class="eclipse-badge">${icon(lock)}</span></span>`;
-}
-
 // Astro exposes toggle events but no API for interactive hover content.
 // Keep the native label when the button is in More or the markup changes.
-export function attachInfo(canvas: ShadowRoot, setLock: (mode: 'light' | 'dark' | null) => boolean) {
+export function attachInfo(canvas: ShadowRoot, setLock: (enabled: boolean) => void) {
   const toolbar = canvas.host.getRootNode();
   if (!(toolbar instanceof ShadowRoot)) return;
   const button = toolbar.querySelector<HTMLButtonElement>('button[data-app-id="astro-toolbar-eclipse"]');
@@ -25,7 +21,6 @@ export function attachInfo(canvas: ShadowRoot, setLock: (mode: 'light' | 'dark' 
   const system = glyph.innerHTML;
   const badge = document.createElement('span');
   badge.id = 'eclipse-lock';
-  badge.className = 'eclipse-badge';
   badge.hidden = true;
   badge.innerHTML = icon(lock);
   glyph.after(badge);
@@ -69,20 +64,18 @@ export function attachInfo(canvas: ShadowRoot, setLock: (mode: 'light' | 'dark' 
       }
       #eclipse-info strong { color: white; font-size: 15px; }
       #eclipse-info p { margin: 5px 0 10px; }
-      .eclipse-badge {
+      svg:has(+ #eclipse-lock:not([hidden])) { transform: translate(-3px, -1px); }
+      #eclipse-lock {
         position: absolute;
         right: -9px;
         bottom: -6px;
         width: 14px;
         height: 14px;
-        border-radius: 4px;
-        background: #17191f;
         color: #cfbfff;
       }
-      .eclipse-badge svg { display: block; stroke-width: 2.5; }
+      #eclipse-lock svg { display: block; stroke-width: 2.5; }
       #eclipse-info [role="group"] { display: flex; gap: 5px; margin-bottom: 12px; }
       #eclipse-info button {
-        --button-bg: #242730;
         position: relative;
         display: flex;
         align-items: center;
@@ -92,7 +85,7 @@ export function attachInfo(canvas: ShadowRoot, setLock: (mode: 'light' | 'dark' 
         padding: 0;
         border: 1px solid #454956;
         border-radius: 7px;
-        background: var(--button-bg);
+        background: #242730;
         color: inherit;
         cursor: pointer;
       }
@@ -115,18 +108,9 @@ export function attachInfo(canvas: ShadowRoot, setLock: (mode: 'light' | 'dark' 
         visibility: visible;
         transition: visibility 0s 200ms;
       }
-      #eclipse-info .eclipse-mode { position: relative; width: 29px; height: 24px; }
-      #eclipse-info .eclipse-mode > svg { display: block; width: 20px; height: 20px; }
-      #eclipse-info .eclipse-badge {
-        right: 0;
-        bottom: -2px;
-        background: var(--button-bg);
-      }
       #eclipse-info button > svg { width: 21px; height: 21px; }
       #eclipse-info button:hover { border-color: #c8bcff; }
-      #eclipse-info button[aria-pressed="true"] { --button-bg: #c8bcff; color: #17191f; }
-      #eclipse-info button[aria-pressed="true"] .eclipse-badge { color: inherit; }
-      #eclipse-info button:disabled { color: #888d99; cursor: default; }
+      #eclipse-info button[aria-pressed="true"] { background: #c8bcff; color: #17191f; }
       #eclipse-info small { color: #b9bfcb; font-size: 12px; }
       #eclipse-info footer {
         display: flex;
@@ -149,9 +133,8 @@ export function attachInfo(canvas: ShadowRoot, setLock: (mode: 'light' | 'dark' 
     <section>
       <strong>◐ Eclipse</strong>
       <p id="eclipse-help" aria-live="polite"></p>
-      <div role="group" aria-label="Lock preview across reloads">
-        <button type="button" aria-label="Lock light">${lockedIcon(sun)}</button>
-        <button type="button" aria-label="Lock dark">${lockedIcon(moon)}</button>
+      <div role="group" aria-label="Remember theme across reloads">
+        <button type="button" aria-label="Lock">${icon(lock)}</button>
         <button type="button" aria-label="Unlock">${icon(unlock)}</button>
       </div>
       <small>
@@ -168,24 +151,20 @@ export function attachInfo(canvas: ShadowRoot, setLock: (mode: 'light' | 'dark' 
   tooltip.hidden = true;
 
   const help = panel.querySelector('p')!;
-  const [light, dark, release] = panel.querySelectorAll('button');
-  function choose(theme: 'light' | 'dark' | null) {
-    if (!setLock(theme)) help.textContent = 'Allow session storage to change the theme lock.';
-  }
-  light.onclick = () => choose('light');
-  dark.onclick = () => choose('dark');
-  release.onclick = () => choose(null);
+  const [pin, release] = panel.querySelectorAll('button');
+  pin.onclick = () => setLock(true);
+  release.onclick = () => setLock(false);
 
-  return (mode: Mode, locked: boolean) => {
+  return (mode: Mode, locked: boolean, storageError: boolean) => {
     glyph.innerHTML = mode === 'system' ? system : mode === 'light' ? sun : moon;
     badge.hidden = !locked;
-    button.setAttribute('aria-label', `Eclipse, ${mode} theme, ${locked ? 'locked' : 'switch theme'}`);
-    light.setAttribute('aria-pressed', String(locked && mode === 'light'));
-    dark.setAttribute('aria-pressed', String(locked && mode === 'dark'));
-    if (!locked && toolbar.activeElement === release) button.focus();
-    release.disabled = !locked;
-    help.textContent = locked
-      ? `This tab stays in ${mode} mode across reloads. Once unlocked, click Eclipse to switch themes or reload to restore your system theme.`
-      : 'Click Eclipse to switch themes. Reload to return to your system theme. Lock a theme to keep it across reloads.';
+    button.setAttribute('aria-label', `Eclipse, ${mode} theme, switch theme`);
+    pin.setAttribute('aria-pressed', String(locked));
+    release.setAttribute('aria-pressed', String(!locked));
+    help.textContent = storageError
+      ? 'Could not save this change. Check your session storage settings.'
+      : locked
+        ? 'Click Eclipse to switch themes. Each selection is saved for the next reload. Unlock to stop saving.'
+        : 'Click Eclipse to switch themes. Reload to follow your system. Lock to remember each choice across reloads.';
   };
 }

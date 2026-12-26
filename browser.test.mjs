@@ -70,7 +70,7 @@ test('previews nested and imported CSS across toggles and style replacements', (
   ]);
 });
 
-test('only a locked theme survives toolbar initialization in the same tab', (t) => {
+test('locked previews restore the latest toolbar choice until unlocked', (t) => {
   const source = (name) => stripTypeScriptTypes(readFileSync(new URL(name, import.meta.url), 'utf8'));
   const moduleUrl = (code) => 'data:text/javascript,' + encodeURIComponent(code);
   const imports = {
@@ -84,6 +84,8 @@ test('only a locked theme survives toolbar initialization in the same tab', (t) 
 <script type="module">
   ${source('./app.ts')}
   const output = [];
+  const system = Object.assign(new EventTarget(), { matches: false });
+  window.matchMedia = () => system;
   function mount(withControls = true) {
     const root = document.createElement('div').attachShadow({mode: 'open'});
     document.body.append(root.host);
@@ -95,36 +97,42 @@ test('only a locked theme survives toolbar initialization in the same tab', (t) 
       onToggled(fn) { button.onclick = () => fn({state: true}); },
       toggleState() {},
     });
-    const [light, dark, unlock] = root.querySelectorAll('aside button');
+    const [lock, unlock] = root.querySelectorAll('aside button');
     const record = () => output.push([
       getComputedStyle(document.documentElement).colorScheme,
       root.querySelector('#eclipse-lock')?.hidden === false,
+      root.querySelector('[aria-pressed=true]')?.getAttribute('aria-label') ?? '-',
     ].join(' '));
-    return { button, light, dark, unlock, record };
+    return { button, lock, unlock, record };
   }
   const first = mount();
-  first.dark.click();
+  first.record();
+  system.matches = true;
+  system.dispatchEvent(new Event('change'));
+  first.lock.click();
+  first.record();
   first.button.click();
   first.record();
   document.querySelectorAll('style').forEach(style => style.remove());
   mount(false).record();
   const second = mount();
   second.record();
-  second.light.click();
-  second.record();
-  second.unlock.closest('aside').style.cssText = 'transition: none; visibility: visible';
-  second.unlock.focus();
-  second.unlock.click();
-  output.push(second.button.getRootNode().activeElement === second.button ? 'focus restored' : 'focus lost');
-  second.record();
   second.button.click();
   second.record();
+  document.querySelectorAll('style').forEach(style => style.remove());
+  const third = mount();
+  third.record();
+  third.unlock.click();
+  third.record();
+  third.button.click();
+  third.record();
   document.querySelectorAll('style').forEach(style => style.remove());
   mount().record();
   document.querySelector('pre').textContent = output.join('\\n');
 </script>`);
   assert.deepEqual(result, [
-    'dark true', 'normal false', 'dark true', 'light true', 'focus restored',
-    'light false', 'dark false', 'normal false',
+    'normal false Unlock', 'dark true Lock', 'light true Lock', 'normal false -',
+    'light true Lock', 'dark true Lock', 'dark true Lock', 'dark false Unlock',
+    'light false Unlock', 'normal false Unlock',
   ]);
 });
