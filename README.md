@@ -1,7 +1,7 @@
 # Astro Toolbar Eclipse
 
 [![Tests](https://github.com/rubuqun/astro-toolbar-eclipse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rubuqun/astro-toolbar-eclipse/actions/workflows/ci.yml)
-[![npm release pending](https://img.shields.io/badge/npm-release_pending-cb3837)](#installation)
+[![npm version](https://img.shields.io/npm/v/astro-toolbar-eclipse)](https://www.npmjs.com/package/astro-toolbar-eclipse)
 [![MIT license](https://img.shields.io/badge/license-MIT-6544bc)](https://github.com/rubuqun/astro-toolbar-eclipse/blob/main/LICENSE)
 
 Preview light and dark themes with one click in the Astro Dev Toolbar. Check your CSS and responsive images together while keeping your system settings unchanged.
@@ -20,15 +20,6 @@ Eclipse stores only the locked theme in `sessionStorage` for the current tab and
 
 Requires Astro 6 or 7 with the [Dev Toolbar](https://docs.astro.build/en/guides/dev-toolbar/) enabled.
 
-**Before the first npm release**, install from GitHub in your Astro project and follow the configuration step below.
-
-```sh
-npm install --save-dev github:rubuqun/astro-toolbar-eclipse
-```
-
-<details>
-<summary>Install from npm after the first release</summary>
-
 Let Astro install and configure Eclipse in one step.
 
 ```sh
@@ -40,8 +31,6 @@ Alternatively, install the package manually and follow the configuration step be
 ```sh
 npm install --save-dev astro-toolbar-eclipse
 ```
-
-</details>
 
 ### Manual configuration
 
