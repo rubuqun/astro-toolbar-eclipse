@@ -38,30 +38,42 @@ export default defineToolbarApp({
     function show(next: Mode, storageError = false) {
       mode = next;
       apply(mode);
-      render?.(mode, locked, storageError);
+      info?.render(storageError);
     }
 
-    const render = attachInfo(canvas, (enabled) => {
-      if (enabled === locked) return;
-      const theme = enabled ? currentTheme() : null;
+    function switchTheme() {
+      const next = currentTheme() === 'dark' ? 'light' : 'dark';
+      show(next, locked && !saveLock(next));
+    }
+
+    const close = () => app.toggleState({ state: false });
+    function toggleLock() {
+      const theme = locked ? null : currentTheme();
       if (!saveLock(theme)) {
-        render?.(mode, locked, true);
+        info?.render(true);
         return;
       }
-      locked = enabled;
+      locked = theme !== null;
       show(theme ?? mode);
+    }
+
+    const info = attachInfo(canvas, {
+      switchTheme, close, toggleLock,
+      state: () => ({ mode, locked, dark: currentTheme() === 'dark' }),
+    });
+    systemDark.addEventListener('change', () => {
+      if (mode === 'system') info?.render();
     });
 
     // Never restore a lock if the controls to release it are unavailable.
-    const saved = render && readLock();
+    const saved = info && readLock();
     locked = !!saved;
     show(saved ?? 'system');
 
     app.onToggled(({ state }) => {
-      if (!state) return;
-      app.toggleState({ state: false });
-      const next = currentTheme() === 'dark' ? 'light' : 'dark';
-      show(next, locked && !saveLock(next));
+      if (info?.handleTouch(state) || !state) return;
+      close();
+      switchTheme();
     });
 
     document.addEventListener('astro:after-swap', () => apply(mode));

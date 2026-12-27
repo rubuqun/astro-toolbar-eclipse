@@ -10,9 +10,11 @@ Preview light and dark themes with one click in the Astro Dev Toolbar. Check you
 
 Click **◐ Eclipse** to preview the opposite of your system theme. Each click switches between light (sun) and dark (moon). The preview survives CSS hot updates and Astro client-side navigation.
 
-**Remember your last choice.** Hover over Eclipse or focus it with the keyboard. Select the closed padlock to turn on **Lock**. The toolbar button still switches themes. Each click updates the theme restored on reload.
+**On touchscreens or in windows up to 600 px wide**, tap Eclipse to open or close the panel without changing the theme. Tap the sun or moon to switch themes. Use the padlock switch to remember your choice across reloads. Tap ×, tap outside the panel, or tap Eclipse again to close it.
 
-Click the open padlock to **unlock** without changing the current preview. The next reload restores your system theme and the half-shaded circle.
+**Remember your last choice on desktop.** Hover over Eclipse or focus it with the keyboard. Click the open padlock below the description to close it. While it’s closed, each click on the toolbar button saves the new theme for the next reload.
+
+Click the padlock again to **unlock** without changing the current preview. The next reload restores your system theme and the half-shaded circle.
 
 Eclipse stores only the locked theme in `sessionStorage` for the current tab and origin. It restores the lock when the toolbar initializes. It uses no cookies or `localStorage` and adds no scripts to production builds.
 

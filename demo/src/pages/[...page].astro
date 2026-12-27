@@ -26,7 +26,12 @@ const notes = Astro.params.page === 'notes';
         <div>
           <small>Plate 01 &nbsp; / &nbsp; <b></b></small>
           <h1>{notes ? 'Field notes' : 'Alpine lake'}</h1>
-          <p>{notes ? 'The lake sits just above the tree line, sheltered by two ridges.' : 'Click Eclipse in the Astro toolbar to switch between day and night.'}</p>
+          <p>{notes ? 'The lake sits just above the tree line, sheltered by two ridges.' : (
+            <>
+              <span class="mouse">Click Eclipse in the Astro toolbar to switch between day and night.</span>
+              <span class="touch">Tap Eclipse in the Astro toolbar, then tap the sun or moon to switch themes.</span>
+            </>
+          )}</p>
         </div>
         <a href={notes ? '/' : '/notes/'}>{notes ? '← Back to lake' : 'Field notes →'}</a>
       </section>
@@ -34,6 +39,11 @@ const notes = Astro.params.page === 'notes';
   </body>
 </html>
 <style is:global>
+  .touch { display: none; }
+  @media (hover: none), (pointer: coarse), (max-width: 600px) {
+    .touch { display: inline; }
+    .mouse { display: none; }
+  }
   :root {
     color-scheme: light dark;
     --paper: #faf6ed;

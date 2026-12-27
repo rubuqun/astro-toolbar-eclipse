@@ -85,7 +85,8 @@ test('locked previews restore the latest toolbar choice until unlocked', (t) => 
   ${source('./app.ts')}
   const output = [];
   const system = Object.assign(new EventTarget(), { matches: false });
-  window.matchMedia = () => system;
+  const screenMode = Object.assign(new EventTarget(), { matches: false });
+  window.matchMedia = query => query.includes('prefers-color-scheme') ? system : screenMode;
   function mount(withControls = true) {
     const root = document.createElement('div').attachShadow({mode: 'open'});
     document.body.append(root.host);
@@ -93,23 +94,35 @@ test('locked previews restore the latest toolbar choice until unlocked', (t) => 
     const canvas = root.appendChild(document.createElement('div')).attachShadow({mode: 'open'});
     const button = root.querySelector('button');
     if (!withControls) button.querySelector('.item-tooltip').remove();
+    let active = false;
+    let notify;
+    function toggleState({ state }) {
+      active = state;
+      notify({ state });
+    }
     window.eclipse.init(canvas, {
-      onToggled(fn) { button.onclick = () => fn({state: true}); },
-      toggleState() {},
+      onToggled(fn) {
+        notify = fn;
+        button.onclick = () => toggleState({ state: !active });
+      },
+      toggleState,
     });
-    const [lock, unlock] = root.querySelectorAll('aside button');
+    const toggles = root.querySelectorAll('aside .lock');
+    if (toggles.length !== Number(withControls)) throw new Error('Unexpected lock controls');
+    const toggle = toggles[0];
     const record = () => output.push([
       getComputedStyle(document.documentElement).colorScheme,
       root.querySelector('#eclipse-lock')?.hidden === false,
-      root.querySelector('[aria-pressed=true]')?.getAttribute('aria-label') ?? '-',
+      toggle?.getAttribute('aria-pressed') ?? '-',
+      toggle?.dataset.action ?? '-',
     ].join(' '));
-    return { button, lock, unlock, record };
+    return { button, toggle, record };
   }
   const first = mount();
   first.record();
   system.matches = true;
   system.dispatchEvent(new Event('change'));
-  first.lock.click();
+  first.toggle.click();
   first.record();
   first.button.click();
   first.record();
@@ -122,17 +135,49 @@ test('locked previews restore the latest toolbar choice until unlocked', (t) => 
   document.querySelectorAll('style').forEach(style => style.remove());
   const third = mount();
   third.record();
-  third.unlock.click();
+  third.toggle.click();
   third.record();
   third.button.click();
   third.record();
   document.querySelectorAll('style').forEach(style => style.remove());
-  mount().record();
+  const mobile = mount();
+  mobile.record();
+  const panel = mobile.button.nextElementSibling;
+  screenMode.matches = true;
+  screenMode.dispatchEvent(new Event('change'));
+  mobile.button.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  const tap = () => mobile.button.click();
+  const snapshot = () => output.push([
+    mobile.button.getAttribute('aria-expanded'),
+    panel.hasAttribute('data-open'),
+    mobile.toggle.getAttribute('aria-checked'),
+    getComputedStyle(document.documentElement).colorScheme,
+  ].join(' '));
+  tap();
+  snapshot();
+  tap();
+  snapshot();
+  tap();
+  panel.querySelector('.theme').click();
+  mobile.toggle.click();
+  snapshot();
+  panel.querySelector('.theme').click();
+  panel.querySelector('.close').click();
+  snapshot();
+  tap();
+  tap();
+  snapshot();
+  tap();
+  mobile.toggle.click();
+  document.body.dispatchEvent(new PointerEvent('pointerdown'));
+  snapshot();
   document.querySelector('pre').textContent = output.join('\\n');
 </script>`);
   assert.deepEqual(result, [
-    'normal false Unlock', 'dark true Lock', 'light true Lock', 'normal false -',
-    'light true Lock', 'dark true Lock', 'dark true Lock', 'dark false Unlock',
-    'light false Unlock', 'normal false Unlock',
+    'normal false false Lock', 'dark true true Unlock', 'light true true Unlock', 'normal false - -',
+    'light true true Unlock', 'dark true true Unlock', 'dark true true Unlock', 'dark false false Lock',
+    'light false false Lock', 'normal false false Lock',
+    'true true false normal', 'false false false normal', 'true true true light', 'false false true dark',
+    'false false true dark', 'false false false dark',
   ]);
 });

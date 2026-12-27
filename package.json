@@ -1,6 +1,6 @@
 {
   "name": "astro-toolbar-eclipse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Preview light and dark themes with one click in the Astro Dev Toolbar.",
   "type": "module",
   "exports": {
